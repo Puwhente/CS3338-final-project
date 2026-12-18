@@ -1,0 +1,129 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,longtable,array,graphicx,xcolor,fancyhdr,titlesec,hyperref}
+\definecolor{gold}{HTML}{94701D}
+\definecolor{ink}{HTML}{20262D}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=gold}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{0.65em}{}[\color{gold}\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}\setlength{\headheight}{15pt}
+\renewcommand{\arraystretch}{1.16}
+\pagestyle{fancy}\fancyhf{}\lhead{\small CS 3338 / Golden Eagle Flight Plan}\rhead{\small December 2026}\cfoot{\thepage}
+\begin{document}
+\thispagestyle{empty}
+{\color{gold}\large\bfseries CAL STATE LA / CS 3338}\par\vspace{12pt}
+{\Huge\bfseries\color{ink} Snapshot Objectives}\par\vspace{8pt}
+{\Large Golden Eagle Flight Plan}\par\vspace{8pt}
+{\color{gold}\rule{\linewidth}{2pt}}\par
+December 2026 \hfill Course design proposal\par
+This document describes a proposed course adaptation of the senior design project. Implementation and test execution are not independently verified.\par
+\tableofcontents\clearpage
+\section{Development schedule}
+The six-month schedule is a proposed course plan. Each snapshot has a defined scope, documentation revision, Jira work items and exit criteria. The four TestRail reports are simulated demonstrations, not evidence of completed implementation.
+
+\section{Snapshot 1: Foundation}
+Schedule: Months 1--2. Requirements: FR-01, FR-02, NFR-01.
+
+\subsection{Objectives}
+Establish repository, architecture, account schema, role rules and development environment.
+
+\subsection{Deliverables and work items}
+Draft SRS and SDD v1; configure Jira backlog; define Docker environment and synthetic accounts.
+
+\subsection{Exit criteria}
+Review authentication and authorization design; confirm environment setup and baseline requirements.
+
+\section{Snapshot 2: Profiles and content}
+Schedule: Month 3. Requirements: FR-03, FR-04, FR-05, NFR-02.
+
+\subsection{Objectives}
+Implement profile validation, personalized feed and faculty content management.
+
+\subsection{Deliverables and work items}
+Revise SRS and SDD v2; define feed ranking and content ownership; prepare functional test run.
+
+\subsection{Exit criteria}
+Verify profile persistence, invalid year rejection, feed ranking, content CRUD and performance target.
+
+\subsection{TestRail coverage}
+\begin{longtable}{p{0.42\linewidth}p{0.46\linewidth}}
+\toprule
+\textbf{Test case} & \textbf{Expected outcome}\\\midrule
+\endhead
+FR-03 - Update student profile & Updated values persist.\\[3pt]
+FR-03 - Reject invalid academic year & Validation error; existing profile remains unchanged.\\[3pt]
+FR-04 - Personalized resource feed & Matching resources appear first.\\[3pt]
+FR-04 - Personalized events & Matching events appear first.\\[3pt]
+FR-05 - Faculty content management & Each authorized change is reflected in the feed.\\[3pt]
+NFR-02 - Feed response performance & 95th percentile latency is below 500 ms.\\[3pt]
+\bottomrule\end{longtable}
+\section{Snapshot 3: Scoreboard and faculty}
+Schedule: Months 4--5. Requirements: FR-06, FR-07, FR-08, NFR-03.
+
+\subsection{Objectives}
+Integrate milestone completions, levels, badges and assigned student progress.
+
+\subsection{Deliverables and work items}
+Revise SRS and SDD v3; define completion uniqueness and assignment filtering; prepare integration run.
+
+\subsection{Exit criteria}
+Verify duplicate protection, level and badge rules, faculty synchronization and accessible progress.
+
+\subsection{TestRail coverage}
+\begin{longtable}{p{0.42\linewidth}p{0.46\linewidth}}
+\toprule
+\textbf{Test case} & \textbf{Expected outcome}\\\midrule
+\endhead
+FR-06 - Award milestone points & Completion and points persist.\\[3pt]
+FR-06 - Prevent duplicate points & Points are awarded only once.\\[3pt]
+FR-07 - Calculate level & Level increases by one.\\[3pt]
+FR-07 - Award diversity badge & Diversity badge is awarded.\\[3pt]
+FR-08 - Faculty progress synchronization & Updated student progress is visible.\\[3pt]
+FR-08 - Restrict unassigned student access & API returns 403.\\[3pt]
+NFR-03 - Accessible progress indicators & Controls have labels and progress is understandable without color.\\[3pt]
+\bottomrule\end{longtable}
+\section{Snapshot 4: Release review}
+Schedule: Month 6. Requirements: FR-01--FR-10, NFR-01--NFR-04.
+
+\subsection{Objectives}
+Review regression, security, reliability and optional AI prototypes.
+
+\subsection{Deliverables and work items}
+Finalize SRS and SDD v4, design spec, manual and workflow; prepare regression and acceptance runs.
+
+\subsection{Exit criteria}
+Resolve mandatory failures and blocked cases; verify actual evidence before release; document AI limitations.
+
+\subsection{TestRail coverage}
+\begin{longtable}{p{0.42\linewidth}p{0.46\linewidth}}
+\toprule
+\textbf{Test case} & \textbf{Expected outcome}\\\midrule
+\endhead
+FR-01 - Valid and invalid login & Valid login creates session; invalid login returns 401.\\[3pt]
+FR-02 - Student access restriction & API returns 403.\\[3pt]
+FR-03 - Profile persistence & Saved profile is retained.\\[3pt]
+FR-06 - Duplicate completion regression & No additional points are awarded.\\[3pt]
+FR-10 - Logout and preferences & Local session clears on logout; preferences persist.\\[3pt]
+NFR-04 - Recover from database failure & Recoverable error; no duplicate completion.\\[3pt]
+FR-04 - Student personalized dashboard & Relevant resources and events appear first.\\[3pt]
+FR-08 - Faculty dashboard acceptance & Assigned progress is available; unassigned records are restricted.\\[3pt]
+FR-09 - AI advising prototype & Guidance is labeled and does not make official degree decisions.\\[3pt]
+FR-09 - Resume feedback prototype & Feedback is labeled; no automatic submission occurs.\\[3pt]
+NFR-01 - Security acceptance & Passwords are hashed, secrets server-side and production traffic uses TLS.\\[3pt]
+\bottomrule\end{longtable}
+\section{Report inventory and review}
+\begin{longtable}{p{0.36\linewidth}p{0.1\linewidth}p{0.42\linewidth}}
+\toprule
+\textbf{Report} & \textbf{Cases} & \textbf{Simulated status summary}\\\midrule
+\endhead
+Snapshot 2 Functional & 6 & 3 passed, 1 failed, 2 skipped\\[3pt]
+Snapshot 3 Integration & 7 & 3 passed, 1 failed, 1 blocked, 2 skipped\\[3pt]
+Snapshot 4 Regression & 6 & 3 passed, 1 failed, 2 skipped\\[3pt]
+Snapshot 4 Acceptance & 5 & 3 passed, 1 failed, 1 skipped\\[3pt]
+\bottomrule\end{longtable}
+Prioritize security acceptance, database recovery, input validation and accessible progress indicators for follow-up. Skipped and blocked tests require execution before claiming acceptance. These are simulated findings only.
+
+\section{Project reference}
+\url{https://ascent.cysun.org/project/project/view/253}
+\end{document}

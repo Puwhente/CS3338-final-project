@@ -1,0 +1,122 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,longtable,array,graphicx,xcolor,fancyhdr,titlesec,hyperref}
+\definecolor{gold}{HTML}{94701D}
+\definecolor{ink}{HTML}{20262D}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=gold}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{0.65em}{}[\color{gold}\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}\setlength{\headheight}{15pt}
+\renewcommand{\arraystretch}{1.16}
+\pagestyle{fancy}\fancyhf{}\lhead{\small CS 3338 / Golden Eagle Flight Plan}\rhead{\small December 2026}\cfoot{\thepage}
+\begin{document}
+\thispagestyle{empty}
+{\color{gold}\large\bfseries CAL STATE LA / CS 3338}\par\vspace{12pt}
+{\Huge\bfseries\color{ink} Software Design Document}\par\vspace{8pt}
+{\Large Golden Eagle Flight Plan}\par\vspace{8pt}
+{\color{gold}\rule{\linewidth}{2pt}}\par
+December 2026 \hfill Course design proposal\par
+This document describes a proposed course adaptation of the senior design project. Implementation and test execution are not independently verified.\par
+\tableofcontents\clearpage
+\section{Design purpose}
+The architecture separates presentation, application services and persistence so access checks and business rules remain centralized. This is a proposed design aligned with the SRS identifiers and the TestRail inventory.
+
+\section{Snapshot revision history}
+The following is the proposed six-month revision baseline, not a claim of historical commits. Actual revision evidence should be maintained in GitHub.
+
+\begin{longtable}{p{0.13\linewidth}p{0.22\linewidth}p{0.53\linewidth}}
+\toprule
+\textbf{Version} & \textbf{Period} & \textbf{Scope}\\\midrule
+\endhead
+1.0 & Months 1--2 & Architecture, accounts, authorization\\[3pt]
+2.0 & Month 3 & Profiles, resources, events\\[3pt]
+3.0 & Months 4--5 & Scoreboard and faculty progress\\[3pt]
+4.0 & Month 6 & Regression, acceptance, AI prototype review\\[3pt]
+\bottomrule\end{longtable}
+\section{Architecture and trust boundaries}
+The Expo client renders screens and sends authenticated HTTPS requests. Express validates payloads, verifies JWTs and invokes service modules. Mongoose is the only application path to MongoDB. The database and optional AI provider are not accessed directly by mobile clients.
+
+\begin{center}\includegraphics[width=0.95\linewidth]{Workflow.png}\end{center}
+\begin{longtable}{p{0.23\linewidth}p{0.65\linewidth}}
+\toprule
+\textbf{Layer} & \textbf{Responsibility}\\\midrule
+\endhead
+Mobile UI & Navigation, form state, accessibility, loading and error states.\\[3pt]
+API middleware & Token validation, role checks, input limits, request IDs.\\[3pt]
+Service layer & Profile, feed, content, scoreboard, advisor and settings rules.\\[3pt]
+Persistence & Schemas, indexes, ownership filters and durable completion records.\\[3pt]
+AI adapter & Consent, redaction, provider timeout and labeled response.\\[3pt]
+\bottomrule\end{longtable}
+\section{Data model}
+\begin{longtable}{p{0.24\linewidth}p{0.64\linewidth}}
+\toprule
+\textbf{Collection} & \textbf{Fields and constraints}\\\midrule
+\endhead
+User & email (unique), passwordHash, role, major, year, interests, assignedAdvisor, preferences; timestamps.\\[3pt]
+Resource & title, description, tags, ownerId, link, timestamps; index tags and ownerId.\\[3pt]
+Event & title, description, tags, ownerId, startDate, location; index startDate.\\[3pt]
+ScoreboardTask & title, pillar, points, active; points nonnegative integer; pillar enum.\\[3pt]
+TaskCompletion & studentId, taskId, pointsAwarded, pillar, completedAt; unique compound index (studentId, taskId).\\[3pt]
+\bottomrule\end{longtable}
+User references identify owners and assigned advisors. Completion records capture the point value and pillar at award time, preventing later task edits from rewriting historical progress. Levels and badges are derived rather than independently incremented.
+
+\section{API contract}
+\begin{longtable}{p{0.39\linewidth}p{0.19\linewidth}p{0.3\linewidth}}
+\toprule
+\textbf{Method and route} & \textbf{Access} & \textbf{Behavior}\\\midrule
+\endhead
+POST /auth/register & Public & Validate and create student; 201.\\[3pt]
+POST /auth/login & Public & Verify hash; issue token; 401 on failure.\\[3pt]
+GET /me & Authenticated & Return own profile without password hash.\\[3pt]
+PATCH /me & Student & Validate and update own profile.\\[3pt]
+GET /feed & Authenticated & Rank and paginate resources and events.\\[3pt]
+POST /resources; PATCH or DELETE /resources/:id & Faculty & Create or modify owned resource.\\[3pt]
+POST /events; PATCH or DELETE /events/:id & Faculty & Create or modify owned event.\\[3pt]
+GET /scoreboard & Student & Return tasks, completions, totals and badges.\\[3pt]
+POST /scoreboard/tasks/:id/complete & Student & Idempotently create completion.\\[3pt]
+GET /faculty/students/:id/progress & Assigned faculty & Return assigned student progress.\\[3pt]
+PATCH /me/preferences & Authenticated & Persist notification preferences.\\[3pt]
+POST /ai/advice; POST /ai/resume & Consenting student & Optional redacted prototype request.\\[3pt]
+\bottomrule\end{longtable}
+\section{Component design}
+\subsection{Authentication and authorization}
+Normalize email; validate credentials; compare bcrypt hash; issue expiring JWT with subject. Middleware verifies signature and expiration and loads current role. Ownership and advisor assignment are checked against database records, never client claims.
+
+\subsection{Profile and feed}
+Validate year against the configured academic-year enumeration. Normalize interest tags. Compute matching tag count for each active item; sort descending by score, then date and ID. Paginate after ranking and show a fallback feed for empty interests.
+
+\subsection{Content management}
+Validate title, tags and event date. Filter update and delete by both item ID and authenticated owner. Return 403 for forbidden access and 404 for missing records without leaking private data.
+
+\subsection{Scoreboard}
+Validate active task and student identity. Insert completion with unique compound key; if duplicate-key error occurs, retrieve existing completion. Aggregate points by pillar and total; calculate level and badge from records. Retry after ambiguous database errors is safe.
+
+\subsection{Faculty dashboard}
+Filter student list by assignedAdvisor. On detail requests, verify assignment again before querying completion aggregates. Do not expose password hashes or unrelated student data.
+
+\subsection{AI prototype}
+Use server-side provider adapter with explicit consent and redaction. Apply request size limits and timeout. Return labeled suggestions, never official decisions. Do not store resume text by default.
+
+\subsection{Settings}
+Persist preferences independently of session. Logout removes secure local token and clears cached private data. Short token lifetime limits exposure; server-side revocation is a future enhancement.
+
+\section{Failure handling and security}
+\begin{longtable}{p{0.17\linewidth}p{0.71\linewidth}}
+\toprule
+\textbf{Status} & \textbf{Client behavior}\\\midrule
+\endhead
+400 & Display field validation error; preserve input.\\[3pt]
+401 & Prompt sign-in; clear invalid session.\\[3pt]
+403 & Show access denied; do not retry with another user ID.\\[3pt]
+404 & Show unavailable record; refresh list.\\[3pt]
+503 & Show temporary service failure and safe retry.\\[3pt]
+\bottomrule\end{longtable}
+Use TLS, password hashing, environment-injected secrets, request size limits and sanitized logs. Do not log tokens, passwords or resume content. Use synthetic records in development. Database backup and recovery must be validated before deployment.
+
+\section{Deployment and verification}
+The proposed backend runs in a Node.js container; MongoDB Atlas is the cloud database, with a local MongoDB container as a development alternative. Expo runs on a host or mobile device. Verify each API with positive and negative cases and use the four TestRail reports for planned coverage. Simulated statuses do not certify release readiness.
+
+\section{Project reference}
+\url{https://ascent.cysun.org/project/project/view/253}
+\end{document}

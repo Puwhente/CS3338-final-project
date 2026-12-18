@@ -1,0 +1,168 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,longtable,array,graphicx,xcolor,fancyhdr,titlesec,hyperref}
+\definecolor{gold}{HTML}{94701D}
+\definecolor{ink}{HTML}{20262D}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=gold}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{0.65em}{}[\color{gold}\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}\setlength{\headheight}{15pt}
+\renewcommand{\arraystretch}{1.16}
+\pagestyle{fancy}\fancyhf{}\lhead{\small CS 3338 / Golden Eagle Flight Plan}\rhead{\small December 2026}\cfoot{\thepage}
+\begin{document}
+\thispagestyle{empty}
+{\color{gold}\large\bfseries CAL STATE LA / CS 3338}\par\vspace{12pt}
+{\Huge\bfseries\color{ink} Project Design Specification}\par\vspace{8pt}
+{\Large Golden Eagle Flight Plan}\par\vspace{8pt}
+{\color{gold}\rule{\linewidth}{2pt}}\par
+December 2026 \hfill Course design proposal\par
+This document describes a proposed course adaptation of the senior design project. Implementation and test execution are not independently verified.\par
+\tableofcontents\clearpage
+\section{Design inventory}
+The following screen and component specifications define the proposed application scope. Each screen identifies its actor, data interface, controls and exceptional states. The administrator provisions roles through a restricted operational process; a public administrator screen is not in scope.
+
+\subsection{Login and registration}
+Access: Public. Requirements: FR-01.
+
+Interface: Email, password, submit, validation feedback.
+
+Data and behavior: POST /auth/login or /auth/register. Invalid input stays on form; successful login opens role-specific home.
+
+\subsection{Student home}
+Access: Student. Requirements: FR-04, FR-06.
+
+Interface: Progress summary, recommended resources, upcoming events.
+
+Data and behavior: GET /me, /feed, /scoreboard. Loading skeleton, empty feed and retry state.
+
+\subsection{Profile editor}
+Access: Student. Requirements: FR-03.
+
+Interface: Major, academic year, interest tags, save.
+
+Data and behavior: GET /me; PATCH /me. Invalid year rejected; saved data reloaded.
+
+\subsection{Resources and events}
+Access: Student. Requirements: FR-04.
+
+Interface: Ranked cards, filters, event details and external links.
+
+Data and behavior: GET /feed. No matches shows general feed; invalid links are not opened.
+
+\subsection{Scoreboard}
+Access: Student. Requirements: FR-06, FR-07.
+
+Interface: Three pillar totals, task list, completion action, level and badge.
+
+Data and behavior: GET /scoreboard; POST completion. Disable pending action; show existing completion on duplicate.
+
+\subsection{Faculty home}
+Access: Faculty. Requirements: FR-08.
+
+Interface: Assigned student list, progress summary, content navigation.
+
+Data and behavior: GET /faculty/students. Empty assignment list and access-denied state.
+
+\subsection{Student progress detail}
+Access: Assigned faculty. Requirements: FR-08.
+
+Interface: Pillar totals, completed milestones, level and badges.
+
+Data and behavior: GET /faculty/students/:id/progress. Unassigned student request returns 403.
+
+\subsection{Content editor}
+Access: Faculty. Requirements: FR-05.
+
+Interface: Title, description, tags, event date and location, save/delete.
+
+Data and behavior: POST, PATCH, DELETE resources/events. Validate required fields and confirm deletion.
+
+\subsection{AI advising prototype}
+Access: Student. Requirements: FR-09.
+
+Interface: Consent, question, labeled guidance.
+
+Data and behavior: POST /ai/advice. Provider failure shows retry and campus advising alternative.
+
+\subsection{Resume feedback prototype}
+Access: Student. Requirements: FR-09.
+
+Interface: Consent, synthetic resume text, feedback.
+
+Data and behavior: POST /ai/resume. Reject oversized input; no automatic submission.
+
+\subsection{Settings}
+Access: Authenticated. Requirements: FR-10.
+
+Interface: Notification preferences, logout.
+
+Data and behavior: PATCH /me/preferences; local logout. Clear token and private cache; preserve preferences.
+
+\section{Backend modules and development tools}
+\begin{longtable}{p{0.26\linewidth}p{0.62\linewidth}}
+\toprule
+\textbf{Module or tool} & \textbf{Purpose}\\\midrule
+\endhead
+Auth middleware & JWT validation and role checks.\\[3pt]
+Profile service & Validate and persist profile and preferences.\\[3pt]
+Feed service & Rank and paginate tagged resources and events.\\[3pt]
+Content service & Enforce faculty ownership and CRUD validation.\\[3pt]
+Scoreboard service & Idempotent completion and derived totals.\\[3pt]
+Advisor service & Assignment-filtered student progress.\\[3pt]
+AI adapter & Optional provider interface with consent and redaction.\\[3pt]
+GitHub & Version-controlled source and LaTeX revisions.\\[3pt]
+Jira & Snapshot tasks and requirement tracking.\\[3pt]
+TestRail & Test cases, runs and reports.\\[3pt]
+LaTeX & Formal documentation.\\[3pt]
+Docker & Reproducible backend and local database environment.\\[3pt]
+\bottomrule\end{longtable}
+\section{Packages and dependencies}
+The following is a proposed dependency inventory, not an existing lockfile. Select compatible versions for the chosen Expo SDK, commit package-lock.json, and use npm ci in container builds.
+
+\begin{longtable}{p{0.18\linewidth}p{0.34\linewidth}p{0.36\linewidth}}
+\toprule
+\textbf{Location} & \textbf{Package} & \textbf{Purpose}\\\midrule
+\endhead
+Mobile & expo, react, react-native & Runtime and UI.\\[3pt]
+Mobile & expo-router & Screen navigation.\\[3pt]
+Mobile & expo-secure-store & Secure token storage.\\[3pt]
+Mobile & Built-in fetch & HTTPS requests; no extra HTTP library required.\\[3pt]
+Backend & express, mongoose & REST API and database mapping.\\[3pt]
+Backend & jsonwebtoken, bcryptjs & Token signing and password hashing.\\[3pt]
+Backend & cors, helmet, dotenv & Web origin policy, headers, local configuration.\\[3pt]
+Backend dev & jest, supertest & Unit and API integration tests.\\[3pt]
+Optional AI & Node built-in fetch & Provider HTTP adapter; no provider SDK required.\\[3pt]
+Runtime & Node.js 22, npm & Backend build and runtime.\\[3pt]
+Database & MongoDB Atlas or mongo:7 & Persistent document database.\\[3pt]
+\bottomrule\end{longtable}
+\section{Docker configuration}
+The backend image uses node:22-alpine. A proposed package.json must define start and test scripts. The image installs production dependencies from the lockfile and exposes port 3000. The local database uses a named volume; production uses Atlas with restricted network access.
+
+\begin{verbatim}
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+USER node
+EXPOSE 3000
+CMD ["npm", "start"]
+\end{verbatim}
+Build context must exclude node\_modules, .git, .env and private data. The Dockerfile is illustrative because application source is not supplied.
+
+\begin{longtable}{p{0.33\linewidth}p{0.55\linewidth}}
+\toprule
+\textbf{Variable} & \textbf{Purpose}\\\midrule
+\endhead
+PORT & Backend listener, default 3000.\\[3pt]
+MONGODB\_URI & Server-only database connection string.\\[3pt]
+JWT\_SECRET & Server-only signing secret.\\[3pt]
+EXPO\_PUBLIC\_API\_URL & Client-visible API base URL; never a secret.\\[3pt]
+AI\_API\_KEY & Optional server-only provider credential.\\[3pt]
+\bottomrule\end{longtable}
+Run Expo on the host or mobile device, not inside the backend container. Use a reachable LAN address for physical devices, not localhost. Use HTTPS for production. A local MongoDB container is optional when Atlas is configured.
+
+\section{Project reference}
+\url{https://ascent.cysun.org/project/project/view/253}
+\end{document}

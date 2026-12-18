@@ -1,0 +1,169 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,longtable,array,graphicx,xcolor,fancyhdr,titlesec,hyperref}
+\definecolor{gold}{HTML}{94701D}
+\definecolor{ink}{HTML}{20262D}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=gold}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{0.65em}{}[\color{gold}\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}\setlength{\headheight}{15pt}
+\renewcommand{\arraystretch}{1.16}
+\pagestyle{fancy}\fancyhf{}\lhead{\small CS 3338 / Golden Eagle Flight Plan}\rhead{\small December 2026}\cfoot{\thepage}
+\begin{document}
+\thispagestyle{empty}
+{\color{gold}\large\bfseries CAL STATE LA / CS 3338}\par\vspace{12pt}
+{\Huge\bfseries\color{ink} Software Requirements Specification}\par\vspace{8pt}
+{\Large Golden Eagle Flight Plan}\par\vspace{8pt}
+{\color{gold}\rule{\linewidth}{2pt}}\par
+December 2026 \hfill Course design proposal\par
+This document describes a proposed course adaptation of the senior design project. Implementation and test execution are not independently verified.\par
+\tableofcontents\clearpage
+\section{Purpose and scope}
+Golden Eagle Flight Plan centralizes university opportunities and student development around academic preparation, career development and community leadership. The mobile experience supports students and faculty advisors. The course adaptation specifies a proposed implementation; AI advising and resume feedback are optional prototypes, not production services.
+
+\section{Snapshot revision history}
+The following is the proposed six-month revision baseline, not a claim of historical commits. Actual revision evidence should be maintained in GitHub.
+
+\begin{longtable}{p{0.13\linewidth}p{0.22\linewidth}p{0.53\linewidth}}
+\toprule
+\textbf{Version} & \textbf{Period} & \textbf{Scope}\\\midrule
+\endhead
+1.0 & Months 1--2 & Architecture, accounts, authorization\\[3pt]
+2.0 & Month 3 & Profiles, resources, events\\[3pt]
+3.0 & Months 4--5 & Scoreboard and faculty progress\\[3pt]
+4.0 & Month 6 & Regression, acceptance, AI prototype review\\[3pt]
+\bottomrule\end{longtable}
+\section{Stakeholders and operating environment}
+\begin{longtable}{p{0.22\linewidth}p{0.66\linewidth}}
+\toprule
+\textbf{Actor} & \textbf{Responsibilities and limits}\\\midrule
+\endhead
+Student & Maintain own profile, browse recommendations, complete milestones, inspect progress.\\[3pt]
+Faculty & Manage owned content and inspect assigned students only.\\[3pt]
+Administrator & Provision faculty roles and advisor assignments; no public role escalation.\\[3pt]
+Development team & Maintain requirements, source control, test cases and deployment configuration.\\[3pt]
+\bottomrule\end{longtable}
+The client is React Native with Expo. The backend exposes JSON over HTTPS through Express and uses MongoDB via Mongoose. Internet access is required for cloud data. No official student information system integration is assumed.
+
+\section{Functional requirements}
+\subsection{FR-01 | Account registration and login}
+Validate normalized email and password; create a signed session only for valid credentials. Public registration creates student accounts only.
+
+Acceptance criterion: Invalid credentials return 401 without revealing account existence.
+
+\subsection{FR-02 | Role authorization}
+Enforce role and ownership on every protected API request. Faculty roles are assigned by an administrator.
+
+Acceptance criterion: Student requests to faculty endpoints return 403.
+
+\subsection{FR-03 | Student profile}
+Allow students to edit major, academic year and interests. Validate all fields server-side before writing.
+
+Acceptance criterion: Valid changes persist; invalid year leaves the previous profile unchanged.
+
+\subsection{FR-04 | Personalized feed}
+Rank resources and events by matching normalized profile tags; break ties by date and stable ID.
+
+Acceptance criterion: Matching items precede unrelated items for the same synthetic profile.
+
+\subsection{FR-05 | Faculty content}
+Allow faculty to create, edit and remove their own resources and events.
+
+Acceptance criterion: Authorized edits appear in the feed; other owners cannot edit the item.
+
+\subsection{FR-06 | Milestone completion}
+Store one completion per student and task; derive points from completion records.
+
+Acceptance criterion: Repeating a task never increases points twice.
+
+\subsection{FR-07 | Levels and badges}
+Use level = 1 + floor(total points / 100). Award diversity badge after one completion in each pillar.
+
+Acceptance criterion: 100 points increases level by one; all three pillars unlock badge.
+
+\subsection{FR-08 | Faculty progress}
+Show assigned student progress only; validate assignment on every request.
+
+Acceptance criterion: Assigned progress is visible; unassigned student IDs return 403.
+
+\subsection{FR-09 | AI prototype}
+Optional advising and resume feedback; obtain consent and use synthetic or redacted inputs.
+
+Acceptance criterion: Clearly label guidance; no official degree decision or automatic submission.
+
+\subsection{FR-10 | Settings and logout}
+Persist notification preferences; clear local token and cached private data at logout.
+
+Acceptance criterion: Preferences survive sign-in; protected screens require authentication.
+
+\section{Nonfunctional requirements}
+\subsection{NFR-01 | Security}
+Hash passwords, keep secrets on server, require TLS in production.
+
+Acceptance criterion: Inspect storage, configuration and transport; no plaintext passwords or exposed secrets.
+
+\subsection{NFR-02 | Performance}
+Target feed API p95 latency below 500 ms with 100 synthetic concurrent users.
+
+Acceptance criterion: Record environment, sample count, latency and errors during a load test.
+
+\subsection{NFR-03 | Accessibility}
+Provide accessible control labels, readable text and non-color status indicators.
+
+Acceptance criterion: Screen reader can identify controls and progress without relying on color.
+
+\subsection{NFR-04 | Reliability}
+Return recoverable errors on database failure; retry completion safely.
+
+Acceptance criterion: After recovery, retry does not create duplicate completion or points.
+
+\section{Use cases and exception paths}
+\begin{longtable}{p{0.19\linewidth}p{0.35\linewidth}p{0.34\linewidth}}
+\toprule
+\textbf{Use case} & \textbf{Normal flow} & \textbf{Exception}\\\midrule
+\endhead
+Sign in & Enter credentials; server validates; dashboard opens. & Invalid credentials: generic error, no token.\\[3pt]
+Edit profile & Load own profile; edit; validate; save; reload. & Invalid year: reject without write.\\[3pt]
+Complete milestone & Select task; submit; persist completion; refresh progress. & Duplicate: return existing completion; no extra points.\\[3pt]
+Review student & Faculty selects assigned student; API checks assignment. & Unassigned: 403, no private record.\\[3pt]
+Request AI guidance & Consent; submit redacted input; review labeled response. & Unavailable provider: show retry or campus advising alternative.\\[3pt]
+\bottomrule\end{longtable}
+\section{Verification traceability}
+The following test inventory matches the imported TestRail cases. Reports record simulated academic demonstration results; they do not establish implementation acceptance.
+
+\begin{longtable}{p{0.22\linewidth}p{0.3\linewidth}p{0.36\linewidth}}
+\toprule
+\textbf{Snapshot / requirement} & \textbf{Test case} & \textbf{Expected result}\\\midrule
+\endhead
+Snapshot 2 / FR-03 & Update student profile & Updated values persist.\\[3pt]
+Snapshot 2 / FR-03 & Reject invalid academic year & Validation error; existing profile remains unchanged.\\[3pt]
+Snapshot 2 / FR-04 & Personalized resource feed & Matching resources appear first.\\[3pt]
+Snapshot 2 / FR-04 & Personalized events & Matching events appear first.\\[3pt]
+Snapshot 2 / FR-05 & Faculty content management & Each authorized change is reflected in the feed.\\[3pt]
+Snapshot 2 / NFR-02 & Feed response performance & 95th percentile latency is below 500 ms.\\[3pt]
+Snapshot 3 / FR-06 & Award milestone points & Completion and points persist.\\[3pt]
+Snapshot 3 / FR-06 & Prevent duplicate points & Points are awarded only once.\\[3pt]
+Snapshot 3 / FR-07 & Calculate level & Level increases by one.\\[3pt]
+Snapshot 3 / FR-07 & Award diversity badge & Diversity badge is awarded.\\[3pt]
+Snapshot 3 / FR-08 & Faculty progress synchronization & Updated student progress is visible.\\[3pt]
+Snapshot 3 / FR-08 & Restrict unassigned student access & API returns 403.\\[3pt]
+Snapshot 3 / NFR-03 & Accessible progress indicators & Controls have labels and progress is understandable without color.\\[3pt]
+Snapshot 4 / FR-01 & Valid and invalid login & Valid login creates session; invalid login returns 401.\\[3pt]
+Snapshot 4 / FR-02 & Student access restriction & API returns 403.\\[3pt]
+Snapshot 4 / FR-03 & Profile persistence & Saved profile is retained.\\[3pt]
+Snapshot 4 / FR-06 & Duplicate completion regression & No additional points are awarded.\\[3pt]
+Snapshot 4 / FR-10 & Logout and preferences & Local session clears on logout; preferences persist.\\[3pt]
+Snapshot 4 / NFR-04 & Recover from database failure & Recoverable error; no duplicate completion.\\[3pt]
+Snapshot 4 / FR-04 & Student personalized dashboard & Relevant resources and events appear first.\\[3pt]
+Snapshot 4 / FR-08 & Faculty dashboard acceptance & Assigned progress is available; unassigned records are restricted.\\[3pt]
+Snapshot 4 / FR-09 & AI advising prototype & Guidance is labeled and does not make official degree decisions.\\[3pt]
+Snapshot 4 / FR-09 & Resume feedback prototype & Feedback is labeled; no automatic submission occurs.\\[3pt]
+Snapshot 4 / NFR-01 & Security acceptance & Passwords are hashed, secrets server-side and production traffic uses TLS.\\[3pt]
+\bottomrule\end{longtable}
+\section{Acceptance and constraints}
+Release acceptance requires actual evidence for all mandatory requirements, resolution of security failures, and documented disposition of skipped or blocked tests. Synthetic data must be used in course demonstrations. The AI prototype must not be represented as official academic advice.
+
+\section{Project reference}
+\url{https://ascent.cysun.org/project/project/view/253}
+\end{document}

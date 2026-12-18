@@ -1,0 +1,81 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,longtable,array,graphicx,xcolor,fancyhdr,titlesec,hyperref}
+\definecolor{gold}{HTML}{94701D}
+\definecolor{ink}{HTML}{20262D}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=gold}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{0.65em}{}[\color{gold}\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}\setlength{\headheight}{15pt}
+\renewcommand{\arraystretch}{1.16}
+\pagestyle{fancy}\fancyhf{}\lhead{\small CS 3338 / Golden Eagle Flight Plan}\rhead{\small December 2026}\cfoot{\thepage}
+\begin{document}
+\thispagestyle{empty}
+{\color{gold}\large\bfseries CAL STATE LA / CS 3338}\par\vspace{12pt}
+{\Huge\bfseries\color{ink} User Manual}\par\vspace{8pt}
+{\Large Golden Eagle Flight Plan}\par\vspace{8pt}
+{\color{gold}\rule{\linewidth}{2pt}}\par
+December 2026 \hfill Course design proposal\par
+This document describes a proposed course adaptation of the senior design project. Implementation and test execution are not independently verified.\par
+\tableofcontents\clearpage
+\section{Introduction}
+Golden Eagle Flight Plan is a proposed mobile system that helps students discover relevant university opportunities and track academic, career and community development. Faculty advisors can manage content and review assigned student progress.
+
+\section{Access and installation}
+This repository contains course documentation, not a runnable application. The following instructions describe the intended setup once implementation source and lockfiles are available. Prerequisites: Node.js 22, npm, Docker, a compatible Expo client, and a MongoDB connection.
+
+Clone the implementation repository when available. Install dependencies in the backend and mobile directories using npm ci. Configure server environment variables as specified in Design\_Spec.tex; configure the mobile API URL separately. Start the backend and database, then run npx expo start in the mobile directory. Connect a device using Expo Go or a compatible development build. Do not use production student data.
+
+\section{Student guide}
+\subsection{Login and registration}
+Use the following controls: Email, password, submit, validation feedback. Invalid input stays on form; successful login opens role-specific home.
+
+\subsection{Student home}
+Use the following controls: Progress summary, recommended resources, upcoming events. Loading skeleton, empty feed and retry state.
+
+\subsection{Profile editor}
+Use the following controls: Major, academic year, interest tags, save. Invalid year rejected; saved data reloaded.
+
+\subsection{Resources and events}
+Use the following controls: Ranked cards, filters, event details and external links. No matches shows general feed; invalid links are not opened.
+
+\subsection{Scoreboard}
+Use the following controls: Three pillar totals, task list, completion action, level and badge. Disable pending action; show existing completion on duplicate.
+
+\subsection{AI advising prototype}
+Use the following controls: Consent, question, labeled guidance. Provider failure shows retry and campus advising alternative.
+
+\subsection{Resume feedback prototype}
+Use the following controls: Consent, synthetic resume text, feedback. Reject oversized input; no automatic submission.
+
+\subsection{Settings}
+Use the following controls: Notification preferences, logout. Clear token and private cache; preserve preferences.
+
+\section{Faculty guide}
+\subsection{Faculty home}
+Use the following controls: Assigned student list, progress summary, content navigation. Empty assignment list and access-denied state.
+
+\subsection{Student progress detail}
+Use the following controls: Pillar totals, completed milestones, level and badges. Unassigned student request returns 403.
+
+\subsection{Content editor}
+Use the following controls: Title, description, tags, event date and location, save/delete. Validate required fields and confirm deletion.
+
+\section{Troubleshooting and privacy}
+\begin{longtable}{p{0.29\linewidth}p{0.59\linewidth}}
+\toprule
+\textbf{Problem} & \textbf{Action}\\\midrule
+\endhead
+Cannot sign in & Check credentials and API availability; do not share passwords.\\[3pt]
+Feed is empty & Update interests or refresh the general feed.\\[3pt]
+Points not updated & Refresh scoreboard; retry safely if service unavailable.\\[3pt]
+Faculty access denied & Confirm administrator assignment; do not bypass restrictions.\\[3pt]
+AI unavailable & Use campus advising or career services instead.\\[3pt]
+\bottomrule\end{longtable}
+\section{Project resources}
+GitHub: this repository. Jira: insert the actual project URL before submission. TestRail: four exported reports in TestRail/. Results are simulated for academic demonstration.
+
+\section{Project reference}
+\url{https://ascent.cysun.org/project/project/view/253}
+\end{document}

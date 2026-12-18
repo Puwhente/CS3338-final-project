@@ -1,8 +1,33 @@
-*.log
-docs/User_Manual/
-*-*.txt
-styles.css
-*SRS*
-*SDD*
-*/README*
+# macOS
 .DS_Store
+.AppleDouble
+._*
+
+# LaTeX build files
+build/
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.xdv
+
+# Editor settings
+.vscode/
+.idea/
+*.swp
+
+# Temporary files
+*.tmp
+*.bak
+*~
+
+# Environment variables
+.env
+.env.*
