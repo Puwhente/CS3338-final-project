@@ -4,7 +4,9 @@ CS 3338 | Cal State LA | December 2026
 
 Proposed university student and faculty information system. This repository contains course design documentation, not a runnable application.
 
-**Jira:** https://calstatela-c3338-group6-fall-2026.atlassian.net/jira/software/projects/GEFP/boards/37?filter=&groupBy=none&atlOrigin=eyJpIjoiZTRmZjg4OGFlYTU2NDYyMWJmMDY5YmRjNWJiMjliNzkiLCJwIjoiaiJ9
+**Jira:** [View our Jira project board](https://calstatela-c3338-group6-fall-2026.atlassian.net/jira/software/projects/GEFP/boards/37)
+
+**Presentation:** [Watch our final presentation on YouTube]([YOUR_YOUTUBE_LINK](https://www.youtube.com/watch?v=YnscZmpuKNE))
 
 ## Documents
 
