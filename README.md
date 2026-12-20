@@ -6,7 +6,7 @@ Proposed university student and faculty information system. This repository cont
 
 **Jira:** [View our Jira project board](https://calstatela-c3338-group6-fall-2026.atlassian.net/jira/software/projects/GEFP/boards/37)
 
-**Presentation:** [Watch our final presentation on YouTube]([YOUR_YOUTUBE_LINK](https://www.youtube.com/watch?v=YnscZmpuKNE))
+**Presentation:** [Watch our final presentation on YouTube](https://www.youtube.com/watch?v=YnscZmpuKNE)
 
 ## Documents
 
